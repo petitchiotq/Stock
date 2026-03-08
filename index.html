@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<title>Noobit Stock</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500&display=swap" rel="stylesheet">
+
+<style>
+
+body{
+font-family:'Prompt',sans-serif;
+margin:0;
+background:#fafafa;
+}
+
+header{
+background:white;
+padding:15px;
+text-align:center;
+font-size:22px;
+font-weight:500;
+border-bottom:1px solid #ddd;
+}
+
+.page{
+display:none;
+padding:20px;
+padding-bottom:80px;
+}
+
+.active{
+display:block;
+}
+
+.card{
+background:white;
+padding:15px;
+border-radius:12px;
+box-shadow:0 3px 8px rgba(0,0,0,0.08);
+margin-bottom:20px;
+}
+
+input,select{
+width:100%;
+padding:10px;
+margin-top:6px;
+margin-bottom:10px;
+border:1px solid #ddd;
+border-radius:8px;
+}
+
+button{
+background:#0095f6;
+color:white;
+border:none;
+padding:10px;
+border-radius:8px;
+width:100%;
+}
+
+table{
+width:100%;
+border-collapse:collapse;
+}
+
+td,th{
+padding:8px;
+border-bottom:1px solid #eee;
+font-size:14px;
+}
+
+.low{
+color:red;
+font-weight:bold;
+}
+
+.navbar{
+position:fixed;
+bottom:0;
+width:100%;
+background:white;
+display:flex;
+justify-content:space-around;
+border-top:1px solid #ddd;
+}
+
+.navbtn{
+padding:12px;
+cursor:pointer;
+font-size:14px;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>Noobit Stock</header>
+
+<!-- สินค้า -->
+<div id="products" class="page active">
+
+<div class="card">
+
+<h3>เพิ่มสินค้า</h3>
+
+<input id="pcode" placeholder="รหัสสินค้า">
+<input id="pname" placeholder="ชื่อสินค้า">
+<input id="punit" placeholder="หน่วยนับ">
+<input id="psell" placeholder="ราคาขาย">
+<input id="pbuy" placeholder="ราคาซื้อ">
+<input id="pmin" placeholder="จำนวนเตือนขั้นต่ำ">
+
+<button onclick="addProduct()">บันทึกสินค้า</button>
+
+</div>
+
+<div class="card">
+
+<h3>รายการสินค้า</h3>
+
+<table id="productTable"></table>
+
+</div>
+
+</div>
+
+
+<!-- ขาย -->
+<div id="sales" class="page">
+
+<div class="card">
+
+<h3>ขายสินค้า</h3>
+
+<select id="saleProduct"></select>
+
+<input id="saleQty" placeholder="จำนวน">
+
+<input id="saleNote" placeholder="หมายเหตุ">
+
+<button onclick="addSale()">เพิ่มรายการขาย</button>
+
+</div>
+
+<div class="card">
+
+<h3>รายการขาย</h3>
+
+<table id="saleTable"></table>
+
+</div>
+
+</div>
+
+
+<!-- ซื้อ -->
+<div id="buy" class="page">
+
+<div class="card">
+
+<h3>ซื้อสินค้า</h3>
+
+<select id="buyProduct"></select>
+
+<input id="buyQty" placeholder="จำนวน">
+
+<input id="buyNote" placeholder="หมายเหตุ">
+
+<button onclick="addBuy()">เพิ่มรายการซื้อ</button>
+
+</div>
+
+<div class="card">
+
+<h3>รายการซื้อ</h3>
+
+<table id="buyTable"></table>
+
+</div>
+
+</div>
+
+
+<!-- สต๊อก -->
+<div id="stock" class="page">
+
+<div class="card">
+
+<h3>สินค้าคงเหลือ</h3>
+
+<table id="stockTable"></table>
+
+</div>
+
+</div>
+
+
+<!-- รายงาน -->
+<div id="report" class="page">
+
+<div class="card">
+
+<h3>สรุปยอดขาย</h3>
+
+<div id="salesSum"></div>
+
+</div>
+
+<div class="card">
+
+<h3>สรุปยอดซื้อ</h3>
+
+<div id="buySum"></div>
+
+</div>
+
+</div>
+
+
+<!-- TAB BAR -->
+<div class="navbar">
+
+<div class="navbtn" onclick="show('products')">สินค้า</div>
+<div class="navbtn" onclick="show('sales')">ขาย</div>
+<div class="navbtn" onclick="show('buy')">ซื้อ</div>
+<div class="navbtn" onclick="show('stock')">สต๊อก</div>
+<div class="navbtn" onclick="show('report')">รายงาน</div>
+
+</div>
+
+
+<script>
+
+let products = JSON.parse(localStorage.getItem("products"))||[]
+let sales = JSON.parse(localStorage.getItem("sales"))||[]
+let buys = JSON.parse(localStorage.getItem("buys"))||[]
+
+function save(){
+
+localStorage.setItem("products",JSON.stringify(products))
+localStorage.setItem("sales",JSON.stringify(sales))
+localStorage.setItem("buys",JSON.stringify(buys))
+
+}
+
+function show(p){
+
+document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"))
+
+document.getElementById(p).classList.add("active")
+
+render()
+
+}
+
+function addProduct(){
+
+products.push({
+
+code:pcode.value,
+name:pname.value,
+unit:punit.value,
+sell:Number(psell.value),
+buy:Number(pbuy.value),
+min:Number(pmin.value)
+
+})
+
+save()
+render()
+
+}
+
+function addSale(){
+
+sales.push({
+
+doc:"SALE"+Date.now(),
+product:saleProduct.value,
+qty:Number(saleQty.value)
+
+})
+
+save()
+render()
+
+}
+
+function addBuy(){
+
+buys.push({
+
+doc:"BUY"+Date.now(),
+product:buyProduct.value,
+qty:Number(buyQty.value)
+
+})
+
+save()
+render()
+
+}
+
+function stock(name){
+
+let b=buys.filter(x=>x.product==name).reduce((a,b)=>a+b.qty,0)
+
+let s=sales.filter(x=>x.product==name).reduce((a,b)=>a+b.qty,0)
+
+return b-s
+
+}
+
+function render(){
+
+productTable.innerHTML="<tr><th>สินค้า</th><th>ราคาขาย</th></tr>"
+
+products.forEach(p=>{
+
+productTable.innerHTML+=`
+
+<tr>
+
+<td>${p.name}</td>
+
+<td>${p.sell}</td>
+
+</tr>
+
+`
+
+})
+
+saleProduct.innerHTML=""
+buyProduct.innerHTML=""
+
+products.forEach(p=>{
+
+saleProduct.innerHTML+=`<option>${p.name}</option>`
+buyProduct.innerHTML+=`<option>${p.name}</option>`
+
+})
+
+stockTable.innerHTML="<tr><th>สินค้า</th><th>คงเหลือ</th></tr>"
+
+products.forEach(p=>{
+
+let st=stock(p.name)
+
+let cls=st<=p.min?"low":""
+
+stockTable.innerHTML+=`
+
+<tr>
+
+<td>${p.name}</td>
+
+<td class="${cls}">${st}</td>
+
+</tr>
+
+`
+
+})
+
+saleTable.innerHTML=""
+
+sales.forEach(s=>{
+
+saleTable.innerHTML+=`
+
+<tr>
+
+<td>${s.doc}</td>
+
+<td>${s.product}</td>
+
+<td>${s.qty}</td>
+
+</tr>
+
+`
+
+})
+
+buyTable.innerHTML=""
+
+buys.forEach(b=>{
+
+buyTable.innerHTML+=`
+
+<tr>
+
+<td>${b.doc}</td>
+
+<td>${b.product}</td>
+
+<td>${b.qty}</td>
+
+</tr>
+
+`
+
+})
+
+let totalSale=sales.reduce((a,b)=>a+b.qty,0)
+let totalBuy=buys.reduce((a,b)=>a+b.qty,0)
+
+salesSum.innerHTML="จำนวนขายทั้งหมด: "+totalSale
+buySum.innerHTML="จำนวนซื้อทั้งหมด: "+totalBuy
+
+}
+
+render()
+
+</script>
+
+</body>
+</html>
